@@ -1,10 +1,10 @@
 import { User, Society, Post, Chat, Message } from './types';
 
 export let users: User[] = [
-  {
+    {
     id: '1',
-    name: 'Aisha Sharma',
-    email: 'aisha@example.com',
+    name: 'Liam Johnson',
+    email: 'liam@example.com',
     flatNumber: 'A-101',
     avatarUrl: 'https://picsum.photos/seed/user1/200/200',
     societyId: 'S1',
@@ -15,8 +15,8 @@ export let users: User[] = [
   },
   {
     id: '2',
-    name: 'Rohan Verma',
-    email: 'rohan@example.com',
+    name: 'Olivia Smith',
+    email: 'olivia@example.com',
     flatNumber: 'B-204',
     avatarUrl: 'https://picsum.photos/seed/user2/200/200',
     societyId: 'S1',
@@ -26,8 +26,8 @@ export let users: User[] = [
   },
   {
     id: '3',
-    name: 'Priya Patel',
-    email: 'priya@example.com',
+    name: 'Noah Williams',
+    email: 'noah@example.com',
     flatNumber: 'C-301',
     avatarUrl: 'https://picsum.photos/seed/user3/200/200',
     societyId: 'S1',
@@ -37,7 +37,7 @@ export let users: User[] = [
   },
   {
     id: '4',
-    name: 'Arjun Singh',
+    name: 'Emma Brown',
     email: 'user@test.com', // Test user
     flatNumber: 'D-404',
     avatarUrl: 'https://picsum.photos/seed/user4/200/200',
@@ -49,8 +49,8 @@ export let users: User[] = [
   },
   {
     id: '5',
-    name: 'Ananya Rao',
-    email: 'ananya@example.com',
+    name: 'James Jones',
+    email: 'james@example.com',
     flatNumber: 'A-102',
     avatarUrl: 'https://picsum.photos/seed/user5/200/200',
     societyId: 'S1',
@@ -60,8 +60,8 @@ export let users: User[] = [
   },
   {
     id: '6',
-    name: 'Vikram Menon',
-    email: 'vikram@example.com',
+    name: 'Sophia Garcia',
+    email: 'sophia@example.com',
     flatNumber: 'B-303',
     avatarUrl: 'https://picsum.photos/seed/user6/200/200',
     societyId: 'S1',
@@ -72,8 +72,8 @@ export let users: User[] = [
   },
   {
     id: '7',
-    name: 'Ishita Gupta',
-    email: 'ishita@example.com',
+    name: 'Benjamin Miller',
+    email: 'benjamin@example.com',
     flatNumber: 'C-101',
     avatarUrl: 'https://picsum.photos/seed/user7/200/200',
     societyId: 'S1',
@@ -81,6 +81,39 @@ export let users: User[] = [
     language: 'hi',
     mobileNumber: '9876543216',
     unlockedTiers: ['Tier 1 – “Helping Hero”', 'Tier 2 – “Community Star”', 'Tier 3 – “Neighbourhood Legend”'],
+  },
+  {
+    id: '8',
+    name: 'Isabella Davis',
+    email: 'isabella@example.com',
+    flatNumber: 'A-401',
+    avatarUrl: 'https://picsum.photos/seed/user8/200/200',
+    societyId: 'S1',
+    points: 320,
+    language: 'en',
+    mobileNumber: '9876543217',
+  },
+  {
+    id: '9',
+    name: 'Lucas Rodriguez',
+    email: 'lucas@example.com',
+    flatNumber: 'B-102',
+    avatarUrl: 'https://picsum.photos/seed/user9/200/200',
+    societyId: 'S1',
+    points: 95,
+    language: 'hi',
+    mobileNumber: '9876543218',
+  },
+   {
+    id: '10',
+    name: 'Mia Martinez',
+    email: 'mia@example.com',
+    flatNumber: 'C-202',
+    avatarUrl: 'https://picsum.photos/seed/user10/200/200',
+    societyId: 'S1',
+    points: 480,
+    language: 'te',
+    mobileNumber: '9876543219',
   },
 ];
 
@@ -118,11 +151,11 @@ export let posts: Post[] = [
     title: 'Dog needs a walk',
     description: "I'm stuck in meetings all day and my dog, Buddy, needs his evening walk. He's very friendly!",
     category: 'Other',
-    urgency: 'Normal',
     status: 'Completed',
     volunteerId: '1',
     chatId: 'C2',
     rating: 5,
+    urgency: 'Normal',
     createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
   },
   {
@@ -148,12 +181,47 @@ export let posts: Post[] = [
     chatId: 'C3',
     createdAt: new Date(Date.now() - 22 * 60 * 60 * 1000).toISOString(),
   },
+  {
+    id: 'P6',
+    requesterId: '8',
+    title: 'Help with assembling a new chair',
+    description: "I just bought a new office chair and the instructions are confusing. Would appreciate some help putting it together.",
+    category: 'Other',
+    urgency: 'Normal',
+    status: 'Open',
+    imageUrl: 'https://picsum.photos/seed/post6/600/400',
+    createdAt: new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString(),
+  },
+  {
+    id: 'P7',
+    requesterId: '9',
+    title: 'Need a ride to the clinic',
+    description: "I have a doctor's appointment tomorrow morning at 10 AM and my car won't start. Is anyone available to give me a ride?",
+    category: 'Health',
+    urgency: 'Urgent',
+    status: 'Open',
+    createdAt: new Date(Date.now() - 8 * 60 * 60 * 1000).toISOString(),
+  },
+  {
+    id: 'P8',
+    requesterId: '10',
+    title: 'Wifi router not working',
+    description: "My internet has been down for hours. I think there's an issue with the wifi router. Can someone tech-savvy help?",
+    category: 'Repair',
+    urgency: 'Normal',
+    status: 'Completed',
+    volunteerId: '6',
+    chatId: 'C4',
+    rating: 4,
+    createdAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString(),
+  }
 ];
 
 export let chats: Chat[] = [
   { id: 'C1', postId: 'P2', participants: ['3', '2'] },
   { id: 'C2', postId: 'P3', participants: ['5', '1'] },
   { id: 'C3', postId: 'P5', participants: ['7', '4'] },
+  { id: 'C4', postId: 'P8', participants: ['10', '6'] },
 ];
 
 export let messages: Message[] = [
@@ -195,6 +263,20 @@ export let messages: Message[] = [
     senderId: '4',
     text: 'No problem, Ishita. Just leave the key with security. Have a great trip!',
     timestamp: new Date(Date.now() - 20 * 60 * 60 * 1000).toISOString(),
+  },
+  {
+    id: 'M6',
+    chatId: 'C4',
+    senderId: '10',
+    text: 'Thanks for fixing the router, Sophia!',
+    timestamp: new Date(Date.now() - 3 * 24 * 60 * 55 * 1000).toISOString(),
+  },
+  {
+    id: 'M7',
+    chatId: 'C4',
+    senderId: '6',
+    text: 'You\'re welcome, Mia! Glad I could help.',
+    timestamp: new Date(Date.now() - 3 * 24 * 60 * 54 * 1000).toISOString(),
   },
 ];
 
