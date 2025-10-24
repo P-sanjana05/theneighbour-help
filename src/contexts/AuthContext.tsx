@@ -2,18 +2,18 @@
 
 import { createContext, useState, useEffect, ReactNode, useCallback } from 'react';
 import { User as AppUser, Society } from '@/lib/types';
-import { societies, createSociety as createNewSociety } from '@/lib/data';
+import { createSociety as createNewSociety } from '@/lib/data';
 import { useRouter } from 'next/navigation';
 import {
   useUser,
   useAuth as useFirebaseAuth,
   useFirestore,
-  initiateEmailSignIn,
-  initiateEmailSignUp,
 } from '@/firebase';
 import {
   signOut,
   User as FirebaseUser,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
 } from 'firebase/auth';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 
@@ -75,7 +75,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }, [firebaseUser, isUserLoading, firestore]);
 
   const login = useCallback(async (email: string, password: string) => {
-    initiateEmailSignIn(auth, email, password);
+    await signInWithEmailAndPassword(auth, email, password);
   },[auth]);
 
   const logout = useCallback(async () => {
@@ -85,7 +85,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }, [auth, router]);
 
   const signup = useCallback(async (email: string, password: string): Promise<void> => {
-    initiateEmailSignUp(auth, email, password);
+    await createUserWithEmailAndPassword(auth, email, password);
   }, [auth]);
 
   const updateUserProfile = async (userId: string, profileData: Partial<AppUser>) => {

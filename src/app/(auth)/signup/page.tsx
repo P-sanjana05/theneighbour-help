@@ -23,6 +23,7 @@ import { useAuth } from '@/hooks/use-auth';
 import { Logo } from '@/components/Logo';
 import { useTranslation } from '@/hooks/use-translation';
 import { useEffect } from 'react';
+import { FirebaseError } from 'firebase/app';
 
 const formSchema = z.object({
   email: z.string().email('Invalid email address'),
@@ -58,11 +59,19 @@ export default function SignupPage() {
       await signup(values.email, values.password);
       // Let the useEffect handle redirection
     } catch (error: any) {
-      toast({
-        variant: 'destructive',
-        title: 'Signup Failed',
-        description: error.message || 'An account with this email may already exist.',
-      });
+      if (error instanceof FirebaseError && error.code === 'auth/email-already-in-use') {
+        toast({
+          variant: 'destructive',
+          title: 'Signup Failed',
+          description: 'An account with this email already exists. Please log in instead.',
+        });
+      } else {
+        toast({
+          variant: 'destructive',
+          title: 'Signup Failed',
+          description: error.message || 'An unexpected error occurred.',
+        });
+      }
     }
   };
 
