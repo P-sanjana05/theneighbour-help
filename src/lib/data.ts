@@ -1,10 +1,11 @@
+
 import { User, Society, Post, Chat, Message } from './types';
 
 export let users: User[] = [
-    {
+  {
     id: '1',
-    name: 'Anika Sharma',
-    email: 'anika@example.com',
+    name: 'Aisha Khan',
+    email: 'aisha@example.com',
     flatNumber: 'A-101',
     avatarUrl: 'https://picsum.photos/seed/user1/200/200',
     societyId: 'S1',
@@ -15,8 +16,8 @@ export let users: User[] = [
   },
   {
     id: '2',
-    name: 'Rohan Gupta',
-    email: 'rohan@example.com',
+    name: 'Ben Carter',
+    email: 'ben@example.com',
     flatNumber: 'B-204',
     avatarUrl: 'https://picsum.photos/seed/user2/200/200',
     societyId: 'S1',
@@ -26,8 +27,8 @@ export let users: User[] = [
   },
   {
     id: '3',
-    name: 'Priya Singh',
-    email: 'priya@example.com',
+    name: 'Chloe Davis',
+    email: 'chloe@example.com',
     flatNumber: 'C-301',
     avatarUrl: 'https://picsum.photos/seed/user3/200/200',
     societyId: 'S1',
@@ -37,7 +38,7 @@ export let users: User[] = [
   },
   {
     id: '4',
-    name: 'Arjun Verma',
+    name: 'David Evans',
     email: 'user@test.com', // Test user
     flatNumber: 'D-404',
     avatarUrl: 'https://picsum.photos/seed/user4/200/200',
@@ -49,8 +50,8 @@ export let users: User[] = [
   },
   {
     id: '5',
-    name: 'Aditya Kumar',
-    email: 'aditya@example.com',
+    name: 'Eva Foster',
+    email: 'eva@example.com',
     flatNumber: 'A-102',
     avatarUrl: 'https://picsum.photos/seed/user5/200/200',
     societyId: 'S1',
@@ -60,8 +61,8 @@ export let users: User[] = [
   },
   {
     id: '6',
-    name: 'Sophia Iyer',
-    email: 'sophia@example.com',
+    name: 'Frank Green',
+    email: 'frank@example.com',
     flatNumber: 'B-303',
     avatarUrl: 'https://picsum.photos/seed/user6/200/200',
     societyId: 'S1',
@@ -72,8 +73,8 @@ export let users: User[] = [
   },
   {
     id: '7',
-    name: 'Ishaan Patel',
-    email: 'ishaan@example.com',
+    name: 'Grace Hall',
+    email: 'grace@example.com',
     flatNumber: 'C-101',
     avatarUrl: 'https://picsum.photos/seed/user7/200/200',
     societyId: 'S1',
@@ -84,8 +85,8 @@ export let users: User[] = [
   },
   {
     id: '8',
-    name: 'Diya Reddy',
-    email: 'diya@example.com',
+    name: 'Henry Irving',
+    email: 'henry@example.com',
     flatNumber: 'A-401',
     avatarUrl: 'https://picsum.photos/seed/user8/200/200',
     societyId: 'S1',
@@ -95,8 +96,8 @@ export let users: User[] = [
   },
   {
     id: '9',
-    name: 'Kabir Joshi',
-    email: 'kabir@example.com',
+    name: 'Ivy Jones',
+    email: 'ivy@example.com',
     flatNumber: 'B-102',
     avatarUrl: 'https://picsum.photos/seed/user9/200/200',
     societyId: 'S1',
@@ -106,8 +107,8 @@ export let users: User[] = [
   },
    {
     id: '10',
-    name: 'Myra Khan',
-    email: 'myra@example.com',
+    name: 'Jack King',
+    email: 'jack@example.com',
     flatNumber: 'C-202',
     avatarUrl: 'https://picsum.photos/seed/user10/200/200',
     societyId: 'S1',
@@ -117,8 +118,8 @@ export let users: User[] = [
   },
   {
     id: '11',
-    name: 'Zara Begum',
-    email: 'zara@example.com',
+    name: 'Lily Miller',
+    email: 'lily@example.com',
     flatNumber: 'D-101',
     avatarUrl: 'https://picsum.photos/seed/user11/200/200',
     societyId: 'S1',
@@ -128,8 +129,8 @@ export let users: User[] = [
   },
   {
     id: '12',
-    name: 'Vivaan Mehta',
-    email: 'vivaan@example.com',
+    name: 'Mason Nelson',
+    email: 'mason@example.com',
     flatNumber: 'D-102',
     avatarUrl: 'https://picsum.photos/seed/user12/200/200',
     societyId: 'S1',
@@ -139,8 +140,8 @@ export let users: User[] = [
   },
   {
     id: '13',
-    name: 'Aarav Nair',
-    email: 'aarav@example.com',
+    name: 'Nora Olsen',
+    email: 'nora@example.com',
     flatNumber: 'E-201',
     avatarUrl: 'https://picsum.photos/seed/user13/200/200',
     societyId: 'S1',
@@ -150,8 +151,8 @@ export let users: User[] = [
   },
   {
     id: '14',
-    name: 'Saanvi Rao',
-    email: 'saanvi@example.com',
+    name: 'Oscar Price',
+    email: 'oscar@example.com',
     flatNumber: 'E-202',
     avatarUrl: 'https://picsum.photos/seed/user14/200/200',
     societyId: 'S1',
@@ -161,8 +162,8 @@ export let users: User[] = [
   },
   {
     id: '15',
-    name: 'Advik Desai',
-    email: 'advik@example.com',
+    name: 'Penelope Quinn',
+    email: 'penelope@example.com',
     flatNumber: 'F-301',
     avatarUrl: 'https://picsum.photos/seed/user15/200/200',
     societyId: 'S1',
@@ -342,15 +343,15 @@ export let messages: Message[] = [
     id: 'M1',
     chatId: 'C1',
     senderId: '3',
-    text: 'Hi Rohan, thanks for helping! When can you come?',
+    text: 'Hi Ben, thanks for helping! When can you come?',
     timestamp: new Date(Date.now() - 1 * 24 * 60 * 59 * 1000).toISOString(),
   },
   {
     id: 'M2',
     chatId: 'C1',
     senderId: '2',
-    text: "Hi Priya, I can come around 5 PM today. Does that work?",
-    translatedText: "नमस्ते प्रिया, मैं आज शाम 5 बजे के आसपास आ सकता हूँ। क्या यह चलेगा?",
+    text: "Hi Chloe, I can come around 5 PM today. Does that work?",
+    translatedText: "नमस्ते क्लो, मैं आज शाम 5 बजे के आसपास आ सकता हूँ। क्या यह चलेगा?",
     isTranslated: true,
     timestamp: new Date(Date.now() - 1 * 24 * 60 * 58 * 1000).toISOString(),
   },
@@ -365,8 +366,8 @@ export let messages: Message[] = [
     id: 'M4',
     chatId: 'C3',
     senderId: '7',
-    text: 'Hey Arjun! Thanks for offering to water the plants.',
-    translatedText: 'नमस्ते अर्जुन! पौधों को पानी देने की पेशकश के लिए धन्यवाद।',
+    text: 'Hey David! Thanks for offering to water the plants.',
+    translatedText: 'नमस्ते डेविड! पौधों को पानी देने की पेशकश के लिए धन्यवाद।',
     isTranslated: true,
     timestamp: new Date(Date.now() - 21 * 60 * 60 * 1000).toISOString(),
   },
@@ -374,21 +375,21 @@ export let messages: Message[] = [
     id: 'M5',
     chatId: 'C3',
     senderId: '4',
-    text: 'No problem, Ishita. Just leave the key with security. Have a great trip!',
+    text: 'No problem, Grace. Just leave the key with security. Have a great trip!',
     timestamp: new Date(Date.now() - 20 * 60 * 60 * 1000).toISOString(),
   },
   {
     id: 'M6',
     chatId: 'C4',
     senderId: '10',
-    text: 'Thanks for fixing the router, Sophia!',
+    text: 'Thanks for fixing the router, Frank!',
     timestamp: new Date(Date.now() - 3 * 24 * 60 * 55 * 1000).toISOString(),
   },
   {
     id: 'M7',
     chatId: 'C4',
     senderId: '6',
-    text: 'You\'re welcome, Mia! Glad I could help.',
+    text: "You're welcome, Jack! Glad I could help.",
     timestamp: new Date(Date.now() - 3 * 24 * 60 * 54 * 1000).toISOString(),
   },
   {
@@ -402,21 +403,21 @@ export let messages: Message[] = [
     id: 'M9',
     chatId: 'C5',
     senderId: '14',
-    text: 'Happy to help, Vivaan! Hope you feel better soon.',
+    text: 'Happy to help, Mason! Hope you feel better soon.',
     timestamp: new Date(Date.now() - 2 * 60 * 59 * 1000).toISOString(),
   },
   {
     id: 'M10',
     chatId: 'C6',
     senderId: '1',
-    text: 'Thanks for the gardening help, Advik. My balcony looks great!',
+    text: 'Thanks for the gardening help, Penelope. My balcony looks great!',
     timestamp: new Date(Date.now() - 4 * 24 * 60 * 55 * 1000).toISOString(),
   },
   {
     id: 'M11',
     chatId: 'C6',
     senderId: '15',
-    text: 'It was my pleasure, Anika!',
+    text: 'It was my pleasure, Aisha!',
     timestamp: new Date(Date.now() - 4 * 24 * 60 * 54 * 1000).toISOString(),
   },
 ];
@@ -492,3 +493,5 @@ export const createSociety = (name: string) => {
     societies.push(newSociety);
     return newSociety;
 }
+
+    
