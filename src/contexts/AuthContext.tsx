@@ -8,6 +8,8 @@ import {
   useUser,
   useAuth as useFirebaseAuth,
   useFirestore,
+  FirestorePermissionError,
+  errorEmitter
 } from '@/firebase';
 import {
   signOut,
@@ -46,24 +48,33 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const fetchUserProfile = async (user: FirebaseUser) => {
       setIsProfileLoading(true);
       const userDocRef = doc(firestore, 'users', user.uid);
-      const userDoc = await getDoc(userDocRef);
-      if (userDoc.exists()) {
-        setAppUser({ id: userDoc.id, ...userDoc.data() } as AppUser);
-      } else {
-        // If the profile doesn't exist yet (e.g., during signup),
-        // we set a temporary profile. It'll be completed in the setup page.
-        setAppUser({
-          id: user.uid,
-          email: user.email!,
-          name: '',
-          flatNumber: '',
-          avatarUrl: `https://picsum.photos/seed/user${user.uid}/200/200`,
-          societyId: '',
-          points: 0,
-          language: 'en',
+      try {
+        const userDoc = await getDoc(userDocRef);
+        if (userDoc.exists()) {
+          setAppUser({ id: userDoc.id, ...userDoc.data() } as AppUser);
+        } else {
+          // If the profile doesn't exist yet (e.g., during signup),
+          // we set a temporary profile. It'll be completed in the setup page.
+          setAppUser({
+            id: user.uid,
+            email: user.email!,
+            name: '',
+            flatNumber: '',
+            avatarUrl: `https://picsum.photos/seed/user${user.uid}/200/200`,
+            societyId: '',
+            points: 0,
+            language: 'en',
+          });
+        }
+      } catch (e) {
+         const contextualError = new FirestorePermissionError({
+          operation: 'get',
+          path: userDocRef.path,
         });
+        errorEmitter.emit('permission-error', contextualError);
+      } finally {
+        setIsProfileLoading(false);
       }
-      setIsProfileLoading(false);
     };
 
     if (firebaseUser) {
@@ -93,7 +104,15 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const userDocRef = doc(firestore, 'users', userId);
     
     // Fetch existing data to merge, if it exists
-    const docSnap = await getDoc(userDocRef);
+    const docSnap = await getDoc(userDocRef).catch(e => {
+        const contextualError = new FirestorePermissionError({
+          operation: 'get',
+          path: userDocRef.path,
+        });
+        errorEmitter.emit('permission-error', contextualError);
+        throw e;
+    });
+
     const existingData = docSnap.exists() ? docSnap.data() : {};
     
     const newProfileData = {
@@ -101,7 +120,16 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         ...profileData,
     };
 
-    await setDoc(userDocRef, newProfileData, { merge: true });
+    setDoc(userDocRef, newProfileData, { merge: true }).catch(error => {
+      errorEmitter.emit(
+        'permission-error',
+        new FirestorePermissionError({
+          path: userDocRef.path,
+          operation: 'write',
+          requestResourceData: newProfileData,
+        })
+      );
+    });
     
     const updatedUser = { id: userId, ...newProfileData } as AppUser;
     setAppUser(updatedUser);
