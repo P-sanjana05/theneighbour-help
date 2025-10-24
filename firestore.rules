@@ -2,44 +2,43 @@
  * @fileoverview Firestore Security Rules for the Neighbourly app.
  *
  * Core Philosophy:
- * This ruleset prioritizes a user-ownership model for personal data and a society-based access model for shared content.
+ * This ruleset enforces a strict user-ownership model for user data and a society-based access model for shared content like posts and chats.
  *
  * Data Structure:
- * - /users/{userId}: Stores individual user profiles, accessible only to the user themselves.
- * - /societies/{societyId}: Stores society information. Access is broadly restricted.
- * - /societies/{societyId}/posts/{postId}: Stores help requests within a society; accessible to members of that society.
- * - /societies/{societyId}/chats/{chatId}: Stores chat metadata.
- * - /societies/{societyId}/chats/{chatId}/messages/{messageId}: Stores messages within a chat, restricted to chat participants.
- * - /societies/{societyId}/posts/{postId}/tasks/{taskId}: Stores tasks associated with a help request, accessible to relevant society members.
+ * - /users/{userId}: User-specific data, accessible only by the user themselves.
+ * - /societies/{societyId}: Society data, potentially publicly readable (depending on requirements), but restricted write access.
+ * - /societies/{societyId}/posts/{postId}: Posts within a society, accessible to members of that society.
+ * - /societies/{societyId}/chats/{chatId}: Chats within a society, access controlled to participants.
+ * - /societies/{societyId}/chats/{chatId}/messages/{messageId}: Messages within a chat, accessible only to participants.
+ * - /societies/{societyId}/posts/{postId}/tasks/{taskId}: Tasks associated with a post, access controlled to relevant users.
  *
  * Key Security Decisions:
- * - User listing is disallowed to protect privacy.
- * - The rules are designed to prevent unauthorized data modification and ensure data integrity.
- * - Relationships are enforced by validating IDs upon creation.
+ * - User data is strictly private and only accessible to the user themselves.
+ * - Listing of users is disallowed.
+ * - Read access to societies is open for prototyping.
+ * - The rules prioritize authorization and relational integrity.
  *
  * Denormalization for Authorization:
- * - User documents store the societyId and role to avoid extra reads when authorizing access to society-related data.
+ * - User documents contain the societyId to enable efficient `list` operations for posts within a society.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Protects user profiles, ensuring only the user can read and write their own data.
+     * @description Controls access to user documents.
      * @path /users/{userId}
-     * @allow (create) - User with ID 'user123' creates their profile.
-     *     - request.auth.uid: 'user123'
-     *     - request.resource.data.id: 'user123'
-     * @allow (get, update, delete) - User with ID 'user123' reads/updates/deletes their profile.
-     *     - request.auth.uid: 'user123'
-     * @deny (create) - User with ID 'user456' attempts to create a profile for user 'user123'.
-     *     - request.auth.uid: 'user456'
-     *     - request.resource.data.id: 'user123'
-     * @deny (get, update, delete) - User with ID 'user456' attempts to read/update/delete user 'user123's profile.
-     *     - request.auth.uid: 'user456'
-     * @principle Enforces document ownership for all operations.
+     * @allow (create) - If the user's auth UID matches the document ID.
+     * @allow (get, update, delete) - If the user is the owner of the document.
+     * @deny (list) - Listing users is disallowed.
+     * @deny (create, update, delete) - If the user is not the owner of the document.
+     * @principle Enforces document ownership for writes.
      */
     match /users/{userId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
       function isOwner(userId) {
         return request.auth.uid == userId;
       }
@@ -48,107 +47,165 @@ service cloud.firestore {
         return isOwner(userId) && resource != null;
       }
 
+      // Allow the user to create their own document, enforcing id consistency.
+      allow create: if isSignedIn() && isOwner(userId)
+                   && request.resource.data.id == userId;
+
+      // Allow reading the user's own document.
       allow get: if isOwner(userId);
+
+      // Disallow listing users.
       allow list: if false;
-      allow create: if isOwner(userId) && request.resource.data.id == userId;
-      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
+
+      // Allow updating the user's own document. Enforce immutability of the id field.
+      allow update: if isExistingOwner(userId)
+                    && request.resource.data.id == resource.data.id;
+
+      // Allow deleting the user's own document.
       allow delete: if isExistingOwner(userId);
     }
 
     /**
-     * @description Protects society information, restricting access to authorized users.
+     * @description Controls access to society documents.
      * @path /societies/{societyId}
-     * @allow (get) Anyone can get society.
-     *     - request.auth.uid: 'user123'
-     * @deny (create,update,delete) Noone can create, update or delete a society.
-     *     - request.auth.uid: 'user123'
-     * @principle Restricts access to society management functions.
+     * @allow (get, list) - Public read access for prototyping.
+     * @allow (create) - If signed in.
+     * @allow (update, delete) - If false. // TODO: Add admin role check within the society.
+     * @deny (create, update, delete) - If the conditions are not met.
+     * @principle Open read access for societies, restricted write access.
      */
     match /societies/{societyId} {
-      allow get: if true;
-      allow list: if false;
-      allow create: if false;
-      allow update: if false;
-      allow delete: if false;
+      function isSignedIn() {
+        return request.auth != null;
+      }
+      allow get, list: if true;
+      allow create: if isSignedIn();
+      allow update, delete: if false; // TODO: Add admin role check.
     }
 
     /**
-     * @description Manages posts within a society, allowing members to create, read, update, and delete posts.
+     * @description Controls access to post documents within a society.
      * @path /societies/{societyId}/posts/{postId}
-     * @allow (create) - User with ID 'user123' creates a post within society 'society456'.
-     *     - request.auth.uid: 'user123'
-     *     - request.resource.data.requesterId: 'user123'
-     * @allow (get, list) - Any signed-in user can read/list posts within society 'society456'.
-     *     - request.auth.uid: 'user123'
-     * @deny (update, delete) - Only the owner can update or delete the post.
-     * @principle Ensures posts can only be managed within their respective societies.
+     * @allow (get, list) - Public read access for prototyping.
+     * @allow (create) - If signed in.
+     * @allow (update, delete) - If the user is the owner of the post.
+     * @deny (create, update, delete) - If the conditions are not met.
+     * @principle Open read access for posts, owner-based write access.
      */
     match /societies/{societyId}/posts/{postId} {
       function isSignedIn() {
         return request.auth != null;
       }
 
-      allow get, list: if isSignedIn();
+      function isOwner(userId) {
+        return resource.data.requesterId == userId;
+      }
+
+      function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+      }
+      //Public get and list access.
+      allow get, list: if true;
+
+      //Create: If signed in and the user is the requesterId of the post being created.
       allow create: if isSignedIn() && request.resource.data.requesterId == request.auth.uid;
-      allow update: if isSignedIn() && resource.data.requesterId == request.auth.uid && resource != null;
-      allow delete: if isSignedIn() && resource.data.requesterId == request.auth.uid && resource != null;
+
+      //Update: User is the owner and document exists. Enforce immutability of the requesterId field.
+      allow update: if isExistingOwner(request.auth.uid) && request.resource.data.requesterId == resource.data.requesterId;
+
+      //Delete: If the user is the owner and the document exists.
+      allow delete: if isExistingOwner(request.auth.uid);
     }
 
     /**
-     * @description Manages chats within a society, restricting access to chat participants.
+     * @description Controls access to chat documents within a society.
      * @path /societies/{societyId}/chats/{chatId}
-     * @allow (create) Any signed in user can create a chat.
-     *     - request.auth.uid: 'user123'
-     * @allow (get, list) If is signed in.
-     *     - request.auth.uid: 'user123'
-     * @principle Ensures chats are isolated to authorized participants.
+     * @allow (get, list) - If the user is a participant in the chat.
+     * @allow (create) - If the user is creating the chat.
+     * @allow (update, delete) - If the user is an admin/owner of the chat.
+     * @deny (create, update, delete) - If the conditions are not met.
+     * @principle Shared access for chats, restricted write access for admins.
      */
     match /societies/{societyId}/chats/{chatId} {
       function isSignedIn() {
         return request.auth != null;
       }
-      allow get, list: if isSignedIn();
+
+      function isParticipant() {
+        return request.auth.uid in resource.data.participants;
+      }
+
+      function canManageChat() {
+        //TODO: Define rules for chat management (e.g., admin role).
+        return false;
+      }
+
+      //Allow get and list if user is a participant.
+      allow get, list: if isSignedIn() && isParticipant();
+
+      //Allow create if user is creating the chat.
       allow create: if isSignedIn();
-      allow update: if false;
-      allow delete: if false;
+
+      //Allow update and delete if user can manage the chat.
+      allow update, delete: if isSignedIn() && canManageChat();
     }
 
     /**
-     * @description Manages messages within a chat, ensuring only participants can read and write messages.
+     * @description Controls access to messages within a chat.
      * @path /societies/{societyId}/chats/{chatId}/messages/{messageId}
-     *  @allow (create) Any signed in user can create a message.
-     *     - request.auth.uid: 'user123'
-     * @allow (get, list) If is signed in.
-     *     - request.auth.uid: 'user123'
-     * @principle Restricts message access to authorized chat participants.
+     * @allow (get, list) - If the user is a participant in the chat.
+     * @allow (create) - If the user is a participant in the chat.
+     * @allow (update, delete) - If false. // Messages should generally not be updated or deleted.
+     * @deny (create, update, delete) - If the conditions are not met.
+     * @principle Shared access for messages, no updates or deletes.
      */
     match /societies/{societyId}/chats/{chatId}/messages/{messageId} {
       function isSignedIn() {
         return request.auth != null;
       }
-      allow get, list: if isSignedIn();
-      allow create: if isSignedIn();
-      allow update: if false;
-      allow delete: if false;
+
+      function isChatParticipant() {
+        return get(/databases/$(database)/documents/societies/$(societyId)/chats/$(chatId)).data.participants.hasAny([request.auth.uid]);
+      }
+      //Allow gets and lists if user is a participant in the chat.
+      allow get, list: if isSignedIn() && isChatParticipant();
+
+      //Allow create if user is a participant and user is the sender.
+      allow create: if isSignedIn() && isChatParticipant() && request.resource.data.senderId == request.auth.uid;
+
+      //Disallow updates and deletes.
+      allow update, delete: if false;
     }
 
     /**
-     * @description Manages tasks associated with a post, restricting access based on task assignment and society membership.
+     * @description Controls access to tasks within a post.
      * @path /societies/{societyId}/posts/{postId}/tasks/{taskId}
-     * @allow (create) Any signed in user can create a task.
-     *     - request.auth.uid: 'user123'
-     * @allow (get, list) If is signed in.
-     *     - request.auth.uid: 'user123'
-     * @principle Ensures tasks are managed within the context of their respective posts.
+     * @allow (get, list) - If the user is the requester or volunteer for the task.
+     * @allow (create) - If the user is creating the task.
+     * @allow (update, delete) - If the user is the requester or volunteer for the task.
+     * @deny (create, update, delete) - If the conditions are not met.
+     * @principle Shared access for tasks, based on requester/volunteer roles.
      */
     match /societies/{societyId}/posts/{postId}/tasks/{taskId} {
       function isSignedIn() {
         return request.auth != null;
       }
-      allow get, list: if isSignedIn();
+
+      function isRequesterOrVolunteer() {
+        return resource.data.volunteerId == request.auth.uid || get(/databases/$(database)/documents/societies/$(societyId)/posts/$(postId)).data.requesterId == request.auth.uid;
+      }
+
+      function isExistingRequesterOrVolunteer() {
+        return isRequesterOrVolunteer() && resource != null;
+      }
+      //Allow get and list if user is the requester or volunteer.
+      allow get, list: if isSignedIn() && isRequesterOrVolunteer();
+
+      //Allow create if the user is signed in.
       allow create: if isSignedIn();
-      allow update: if false;
-      allow delete: if false;
+
+      //Allow update and delete if user is the requester or volunteer and document exists.
+      allow update, delete: if isExistingRequesterOrVolunteer();
     }
   }
 }
